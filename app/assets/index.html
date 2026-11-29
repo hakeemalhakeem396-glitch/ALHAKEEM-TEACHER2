@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALHAKEEM TEACHER</title>
+<style>
+body{font-family:Arial;background:#f1f4f8;margin:0;padding:18px;color:#18324b}
+header{background:#173b63;color:white;padding:22px;text-align:center;border-radius:14px}
+h2{color:#173b63}
+.card{background:white;padding:16px;margin-top:15px;border-radius:12px;box-shadow:0 2px 7px #ccc}
+input,button{padding:12px;margin:5px;border-radius:7px;border:1px solid #bbb;font-size:16px}
+button{background:#173b63;color:white;border:0}
+table{width:100%;background:white;border-collapse:collapse;margin-top:12px}
+td,th{border:1px solid #ccc;padding:8px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h1>ALHAKEEM TEACHER</h1>
+<p>نظام إدارة الطلاب والدرجات</p>
+</header>
+
+<div class="card">
+<h2>إضافة طالب جديد</h2>
+<input id="student" placeholder="اسم الطالب">
+<button onclick="addStudent()">إضافة الطالب</button>
+</div>
+
+<div class="card">
+<h2>سجل الطلاب</h2>
+<table>
+<thead>
+<tr><th>اسم الطالب</th><th>المواظبة</th><th>الشفهي</th><th>الواجب</th><th>التحريري</th><th>المجموع</th><th>السلوك</th></tr>
+</thead>
+<tbody id="students"></tbody>
+</table>
+</div>
+
+<script>
+let data=JSON.parse(localStorage.getItem("students")||"[]");
+
+function save(){
+localStorage.setItem("students",JSON.stringify(data));
+show();
+}
+
+function addStudent(){
+let name=document.getElementById("student").value.trim();
+if(!name)return;
+data.push({name,attendance:0,oral:0,homework:0,written:0,behavior:"جيد"});
+document.getElementById("student").value="";
+save();
+}
+
+function show(){
+let html="";
+data.forEach((s,i)=>{
+let total=Number(s.attendance)+Number(s.oral)+Number(s.homework)+Number(s.written);
+html+=`<tr>
+<td>${s.name}</td>
+<td><input type="number" value="${s.attendance}" onchange="update(${i},'attendance',this.value)"></td>
+<td><input type="number" value="${s.oral}" onchange="update(${i},'oral',this.value)"></td>
+<td><input type="number" value="${s.homework}" onchange="update(${i},'homework',this.value)"></td>
+<td><input type="number" value="${s.written}" onchange="update(${i},'written',this.value)"></td>
+<td>${total}</td>
+<td><input value="${s.behavior}" onchange="update(${i},'behavior',this.value)"></td>
+</tr>`;
+});
+document.getElementById("students").innerHTML=html;
+}
+
+function update(i,key,value){
+data[i][key]=value;
+save();
+}
+show();
+</script>
+</body>
+</html>

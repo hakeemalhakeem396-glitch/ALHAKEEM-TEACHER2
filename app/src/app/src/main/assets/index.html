@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALHAKEEM TEACHER</title>
+<style>
+body{font-family:Arial;background:#f1f4f8;margin:0;color:#183044}
+header{background:#173b59;color:white;padding:20px;text-align:center}
+main{padding:15px}
+.card{background:white;padding:15px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #ccc}
+input,button{padding:11px;margin:5px;border-radius:7px;border:1px solid #bbb;max-width:95%}
+button{background:#176b87;color:white;border:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border:1px solid #ddd;padding:7px;text-align:center}
+th{background:#e4edf3}
+.total{font-weight:bold;color:#087747}
+</style>
+</head>
+<body>
+<header>
+<h2>ALHAKEEM TEACHER</h2>
+<p>نظام إدارة الطلاب والدرجات</p>
+</header>
+<main>
+<div class="card">
+<h3>إضافة طالب جديد</h3>
+<input id="studentName" placeholder="اسم الطالب">
+<button onclick="addStudent()">إضافة الطالب</button>
+</div>
+<div class="card">
+<h3>سجل الطلاب والدرجات</h3>
+<p>المواظبة + الشفهي + الواجبات + التحريري = المجموع</p>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>الطالب</th><th>مواظبة</th><th>شفهي</th>
+<th>واجبات</th><th>تحريري</th><th>المجموع</th>
+<th>السلوك</th><th>حذف</th>
+</tr>
+</thead>
+<tbody id="students"></tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<h3>نسخ احتياطي</h3>
+<button onclick="backup()">تصدير بيانات الطلاب</button>
+<button onclick="window.print()">طباعة السجل</button>
+</div>
+</main>
+<script>
+let data=JSON.parse(localStorage.getItem("alhakeem_students")||"[]");
+function save(){
+ localStorage.setItem("alhakeem_students",JSON.stringify(data));
+ render();
+}
+function addStudent(){
+ let name=document.getElementById("studentName").value.trim();
+ if(!name){alert("اكتب اسم الطالب");return;}
+ data.push({name,a:0,o:0,h:0,w:0,b:"جيد"});
+ document.getElementById("studentName").value="";
+ save();
+}
+function change(i,k,v){
+ data[i][k]=k==="b"?v:Math.max(0,Number(v)||0);
+ localStorage.setItem("alhakeem_students",JSON.stringify(data));
+ let t=document.getElementById("total"+i);
+ t.textContent=Number(data[i].a)+Number(data[i].o)+Number(data[i].h)+Number(data[i].w);
+}
+function removeStudent(i){
+ if(confirm("هل تريد حذف الطالب؟")){data.splice(i,1);save();}
+}
+function render(){
+ document.getElementById("students").innerHTML=data.map((s,i)=>`
+ <tr>
+ <td>${safe(s.name)}</td>
+ ${["a","o","h","w"].map(k=>`<td><input type="number" min="0" value="${s[k]}" style="width:48px" onchange="change(${i},'${k}',this.value)"></td>`).join("")}
+ <td class="total" id="total${i}">${Number(s.a)+Number(s.o)+Number(s.h)+Number(s.w)}</td>
+ <td><input value="${safe(s.b)}" style="width:65px" onchange="change(${i},'b',this.value)"></td>
+ <td><button onclick="removeStudent(${i})">حذف</button></td>
+ </tr>`).join("");
+}
+function safe(v){
+ return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function backup(){
+ let blob=new Blob(["\uFEFF"+JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="ALHAKEEM_TEACHER_BACKUP.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+render();
+</script>
+</body>
+</html>

@@ -4,77 +4,247 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142c49">
 <title>ALHAKEEM TEACHER</title>
 <style>
-body{font-family:Arial;background:#f1f4f8;margin:0;padding:18px;color:#18324b}
-header{background:#173b63;color:white;padding:22px;text-align:center;border-radius:14px}
-h2{color:#173b63}
-.card{background:white;padding:16px;margin-top:15px;border-radius:12px;box-shadow:0 2px 7px #ccc}
-input,button{padding:12px;margin:5px;border-radius:7px;border:1px solid #bbb;font-size:16px}
-button{background:#173b63;color:white;border:0}
-table{width:100%;background:white;border-collapse:collapse;margin-top:12px}
-td,th{border:1px solid #ccc;padding:8px;text-align:center}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:#20334c;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#10243e,#244d70);color:white;padding:23px 17px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:bold;letter-spacing:1px}
+.sub{font-size:13px;color:#d9e2ed;margin-top:8px}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-size:14px}
+.lang{background:#d6b66c;color:#142c49;font-weight:bold}
+main{padding:16px;max-width:850px;margin:auto}
+.welcome{margin:15px 0;font-size:19px;font-weight:bold}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:17px;border-radius:15px;box-shadow:0 3px 12px #172b4510}
+.number{font-size:26px;font-weight:bold;color:#bd9850;margin-top:9px}
+.caption{font-size:13px;color:#738196}
+nav{display:flex;gap:7px;overflow-x:auto;margin:20px 0}
+nav button{background:white;color:#24415f;white-space:nowrap}
+nav button.active{background:#193b5b;color:white}
+.panel{background:white;padding:17px;border-radius:16px;margin-bottom:15px;box-shadow:0 3px 12px #172b4510}
+h3{margin-top:0;color:#193b5b}
+input,select{width:100%;padding:12px;border:1px solid #d5dce5;border-radius:9px;margin:6px 0 12px;font-size:15px;background:white}
+label{font-size:13px;font-weight:bold}
+.primary{background:#193b5b;color:white;width:100%;font-weight:bold}
+.gold{background:#d6b66c;color:#142c49}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{border-bottom:1px solid #e6eaf0;padding:10px;text-align:center;font-size:13px}
+th{background:#edf1f6;color:#193b5b}
+.tablewrap{overflow-x:auto}
+.smallinput{width:65px;margin:0;padding:7px;text-align:center}
+.delete{background:#fce8e8;color:#a32c2c;padding:7px}
+.hidden{display:none}
+.total{font-weight:bold;color:#b18a3e}
+footer{text-align:center;padding:22px;color:#8290a1;font-size:12px}
 </style>
 </head>
 <body>
+
 <header>
-<h1>ALHAKEEM TEACHER</h1>
-<p>نظام إدارة الطلاب والدرجات</p>
+ <div class="top">
+  <div>
+   <div class="logo">ALHAKEEM TEACHER</div>
+   <div class="sub" id="subtitle">نظام إدارة الطلاب والدرجات</div>
+  </div>
+  <button class="lang" onclick="toggleLang()" id="langBtn">EN</button>
+ </div>
 </header>
 
-<div class="card">
-<h2>إضافة طالب جديد</h2>
-<input id="student" placeholder="اسم الطالب">
-<button onclick="addStudent()">إضافة الطالب</button>
-</div>
+<main>
+ <div class="welcome" id="welcome">مرحباً بك في لوحة المعلم</div>
 
-<div class="card">
-<h2>سجل الطلاب</h2>
-<table>
-<thead>
-<tr><th>اسم الطالب</th><th>المواظبة</th><th>الشفهي</th><th>الواجب</th><th>التحريري</th><th>المجموع</th><th>السلوك</th></tr>
-</thead>
-<tbody id="students"></tbody>
-</table>
-</div>
+ <div class="cards">
+  <div class="card">
+   <div class="caption" id="c1">إجمالي الطلاب</div>
+   <div class="number" id="studentCount">0</div>
+  </div>
+  <div class="card">
+   <div class="caption" id="c2">متوسط الدرجات</div>
+   <div class="number" id="average">0</div>
+  </div>
+ </div>
+
+ <nav>
+  <button class="active" onclick="tab('home',this)" id="tHome">الرئيسية</button>
+  <button onclick="tab('students',this)" id="tStudents">الطلاب</button>
+  <button onclick="tab('grades',this)" id="tGrades">الدرجات</button>
+ </nav>
+
+ <section id="home">
+  <div class="panel">
+   <h3 id="quickTitle">لوحة التحكم</h3>
+   <p id="quickText">أدر طلابك وسجل درجاتهم بسهولة من مكان واحد.</p>
+   <button class="primary" onclick="tabById('students')" id="quickBtn">إضافة طالب جديد</button>
+  </div>
+ </section>
+
+ <section id="students" class="hidden">
+  <div class="panel">
+   <h3 id="addTitle">إضافة طالب جديد</h3>
+   <label id="nameLabel">اسم الطالب</label>
+   <input id="studentName" placeholder="اكتب اسم الطالب">
+   <button class="primary" onclick="addStudent()" id="addBtn">إضافة الطالب</button>
+  </div>
+  <div class="panel">
+   <h3 id="listTitle">سجل الطلاب</h3>
+   <div class="tablewrap">
+    <table>
+     <thead><tr>
+      <th id="thNum">م</th>
+      <th id="thName">اسم الطالب</th>
+      <th id="thDelete">حذف</th>
+     </tr></thead>
+     <tbody id="studentList"></tbody>
+    </table>
+   </div>
+  </div>
+ </section>
+
+ <section id="grades" class="hidden">
+  <div class="panel">
+   <h3 id="gradeTitle">سجل الدرجات</h3>
+   <p class="caption" id="gradeHint">أدخل الدرجات وسيتم حساب المجموع تلقائياً.</p>
+   <div class="tablewrap">
+    <table>
+     <thead><tr>
+      <th id="gName">الطالب</th>
+      <th id="gAtt">المواظبة</th>
+      <th id="gOral">الشفهي</th>
+      <th id="gHome">الواجب</th>
+      <th id="gWritten">التحريري</th>
+      <th id="gTotal">المجموع</th>
+      <th id="gBehavior">السلوك</th>
+     </tr></thead>
+     <tbody id="gradeList"></tbody>
+    </table>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer>ALHAKEEM TEACHER © 2026</footer>
 
 <script>
 let data=JSON.parse(localStorage.getItem("students")||"[]");
+let lang="ar";
 
 function save(){
-localStorage.setItem("students",JSON.stringify(data));
-show();
+ localStorage.setItem("students",JSON.stringify(data));
+ show();
 }
 
 function addStudent(){
-let name=document.getElementById("student").value.trim();
-if(!name)return;
-data.push({name,attendance:0,oral:0,homework:0,written:0,behavior:"جيد"});
-document.getElementById("student").value="";
-save();
+ let input=document.getElementById("studentName");
+ let name=input.value.trim();
+ if(!name)return;
+ data.push({
+  name:name,attendance:0,oral:0,
+  homework:0,written:0,behavior:"جيد"
+ });
+ input.value="";
+ save();
 }
 
-function show(){
-let html="";
-data.forEach((s,i)=>{
-let total=Number(s.attendance)+Number(s.oral)+Number(s.homework)+Number(s.written);
-html+=`<tr>
-<td>${s.name}</td>
-<td><input type="number" value="${s.attendance}" onchange="update(${i},'attendance',this.value)"></td>
-<td><input type="number" value="${s.oral}" onchange="update(${i},'oral',this.value)"></td>
-<td><input type="number" value="${s.homework}" onchange="update(${i},'homework',this.value)"></td>
-<td><input type="number" value="${s.written}" onchange="update(${i},'written',this.value)"></td>
-<td>${total}</td>
-<td><input value="${s.behavior}" onchange="update(${i},'behavior',this.value)"></td>
-</tr>`;
-});
-document.getElementById("students").innerHTML=html;
+function removeStudent(i){
+ if(!confirm(lang==="ar"?"هل تريد حذف هذا الطالب؟":"Delete this student?"))return;
+ data.splice(i,1);
+ save();
 }
 
 function update(i,key,value){
-data[i][key]=value;
-save();
+ data[i][key]=value;
+ save();
 }
+
+function show(){
+ let list="",grades="",sum=0;
+ data.forEach((s,i)=>{
+  let total=Number(s.attendance||0)+Number(s.oral||0)+Number(s.homework||0)+Number(s.written||0);
+  sum+=total;
+  list+=`<tr>
+   <td>${i+1}</td>
+   <td>${safe(s.name)}</td>
+   <td><button class="delete" onclick="removeStudent(${i})">${lang==="ar"?"حذف":"Delete"}</button></td>
+  </tr>`;
+  grades+=`<tr>
+   <td>${safe(s.name)}</td>
+   <td><input class="smallinput" type="number" min="0" value="${s.attendance||0}" onchange="update(${i},'attendance',this.value)"></td>
+   <td><input class="smallinput" type="number" min="0" value="${s.oral||0}" onchange="update(${i},'oral',this.value)"></td>
+   <td><input class="smallinput" type="number" min="0" value="${s.homework||0}" onchange="update(${i},'homework',this.value)"></td>
+   <td><input class="smallinput" type="number" min="0" value="${s.written||0}" onchange="update(${i},'written',this.value)"></td>
+   <td class="total">${total}</td>
+   <td><input class="smallinput" value="${safe(s.behavior||"")}" onchange="update(${i},'behavior',this.value)"></td>
+  </tr>`;
+ });
+ document.getElementById("studentList").innerHTML=list;
+ document.getElementById("gradeList").innerHTML=grades;
+ document.getElementById("studentCount").textContent=data.length;
+ document.getElementById("average").textContent=data.length?(sum/data.length).toFixed(1):0;
+}
+
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function tab(id,btn){
+ ["home","students","grades"].forEach(x=>
+  document.getElementById(x).classList.toggle("hidden",x!==id)
+ );
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ else document.querySelectorAll("nav button")[["home","students","grades"].indexOf(id)].classList.add("active");
+}
+
+function tabById(id){tab(id,null)}
+
+function toggleLang(){
+ lang=lang==="ar"?"en":"ar";
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ const ar={
+  subtitle:"نظام إدارة الطلاب والدرجات",welcome:"مرحباً بك في لوحة المعلم",
+  c1:"إجمالي الطلاب",c2:"متوسط الدرجات",home:"الرئيسية",students:"الطلاب",grades:"الدرجات",
+  quickTitle:"لوحة التحكم",quickText:"أدر طلابك وسجل درجاتهم بسهولة من مكان واحد.",
+  quickBtn:"إضافة طالب جديد",addTitle:"إضافة طالب جديد",nameLabel:"اسم الطالب",
+  placeholder:"اكتب اسم الطالب",addBtn:"إضافة الطالب",listTitle:"سجل الطلاب",
+  num:"م",name:"اسم الطالب",del:"حذف",gradeTitle:"سجل الدرجات",
+  hint:"أدخل الدرجات وسيتم حساب المجموع تلقائياً.",
+  att:"المواظبة",oral:"الشفهي",homework:"الواجب",written:"التحريري",
+  total:"المجموع",behavior:"السلوك"
+ };
+ const en={
+  subtitle:"Student and Grade Management System",welcome:"Welcome to Teacher Dashboard",
+  c1:"Total Students",c2:"Average Grades",home:"Home",students:"Students",grades:"Grades",
+  quickTitle:"Dashboard",quickText:"Manage your students and record their grades in one place.",
+  quickBtn:"Add New Student",addTitle:"Add New Student",nameLabel:"Student Name",
+  placeholder:"Enter student name",addBtn:"Add Student",listTitle:"Student List",
+  num:"No.",name:"Student Name",del:"Delete",gradeTitle:"Grade Register",
+  hint:"Enter grades. The total is calculated automatically.",
+  att:"Attendance",oral:"Oral",homework:"Homework",written:"Written",
+  total:"Total",behavior:"Behavior"
+ };
+ const t=lang==="ar"?ar:en;
+ const ids={
+  subtitle:"subtitle",welcome:"welcome",c1:"c1",c2:"c2",
+  home:"tHome",students:"tStudents",grades:"tGrades",
+  quickTitle:"quickTitle",quickText:"quickText",quickBtn:"quickBtn",
+  addTitle:"addTitle",nameLabel:"nameLabel",addBtn:"addBtn",
+  listTitle:"listTitle",num:"thNum",name:"thName",del:"thDelete",
+  gradeTitle:"gradeTitle",hint:"gradeHint",att:"gAtt",oral:"gOral",
+  homework:"gHome",written:"gWritten",total:"gTotal",behavior:"gBehavior"
+ };
+ Object.keys(ids).forEach(k=>document.getElementById(ids[k]).textContent=t[k]);
+ document.getElementById("gName").textContent=t.name;
+ document.getElementById("studentName").placeholder=t.placeholder;
+ document.getElementById("langBtn").textContent=lang==="ar"?"EN":"AR";
+ show();
+}
+
 show();
 </script>
 </body>

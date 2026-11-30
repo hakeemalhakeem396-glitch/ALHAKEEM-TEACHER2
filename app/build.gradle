@@ -8,9 +8,18 @@ android {
 
     defaultConfig {
         applicationId 'com.alhakeem.teacher'
+
         minSdk 23
         targetSdk 28
         versionCode 1
         versionName '1.0'
+    }
+}
+
+android {
+    signingConfigs {
+        debug {
+            // توقيع التصحيح الافتراضي
+        }
     }
 }
